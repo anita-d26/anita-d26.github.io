@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+    <style>
+        #container {
+        width: 400px;
+        height: 400px;
+        position: relative;
+        background: yellow;
+        }
+        #animate {
+        width: 50px;
+        height: 50px;
+        position: absolute;
+        background-color: red;
+        }
+    </style>
+    <body>
+
+    <p>
+        <button onclick="startAnim()">Start</button>
+        <button onclick="pauseAnim()">Pause</button>
+        <button onclick="resetAnim()">Reset</button>
+        <label>Speed: <input type="range" id="speedSlider" min="1" max="10" value="3"></label>
+    </p>
+
+    <div id="container">
+    <div id="animate"></div>
+    </div>
+
+    <script>
+        const elem = document.getElementById("animate");
+        const speedSlider = document.getElementById("speedSlider");
+
+        let x = 0, y = 0;
+        let dirX = 1, dirY = 0.6;
+        let animId = null;
+        let lastTime = null;
+
+        function frame(time) {
+            if (lastTime === null) lastTime = time;
+            const seconds = Math.min((time - lastTime) / 1000, 0.1);
+            lastTime = time;
+
+            const speed = Number(speedSlider.value) * 60;
+            x += dirX * speed * seconds;
+            y += dirY * speed * seconds;
+
+            if (x <= 0 || x >= 350) {
+                dirX = -dirX;
+                x = Math.min(Math.max(x, 0), 350);
+                changeColor();
+            }
+            if (y <= 0 || y >= 350) {
+                dirY = -dirY;
+                y = Math.min(Math.max(y, 0), 350);
+                changeColor();
+            }
+
+            elem.style.left = x + "px";
+            elem.style.top = y + "px";
+            animId = requestAnimationFrame(frame);
+        }
+
+        function changeColor() {
+            elem.style.backgroundColor = "hsl(" + Math.random() * 360 + ", 80%, 50%)";
+        }
+
+        function startAnim() {
+            if (!animId) {
+                lastTime = null;
+                animId = requestAnimationFrame(frame);
+            }
+        }
+
+        function pauseAnim() {
+            cancelAnimationFrame(animId);
+            animId = null;
+        }
+
+        function resetAnim() {
+            pauseAnim();
+            x = 0; y = 0;
+            dirX = 1; dirY = 0.6;
+            elem.style.left = "0px";
+            elem.style.top = "0px";
+            elem.style.backgroundColor = "red";
+        }
+    </script>
+
+    </body>
+</html>
